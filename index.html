@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Me chat</title>
+<meta name="claude:search" content="A WhatsApp-style chat coach where you tap multiple-choice replies and get advice on money, saving, investing, career, health, fitness, calories, moving abroad, future plans and everyday wisdom. Each conversation branches into tailored suggestions and you can jump back to the topic menu at any time. Looks like a messaging app with green bubbles and quick-reply buttons.">
+<meta name="description" content="A WhatsApp-style chat coach for money, investing, career, health, moving abroad and future plans. Tap a reply, get straight answers. By Farrukh.">
+<meta name="theme-color" content="#008069">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="artifact-thumbnail" href="preview.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Future Me: your pocket life coach">
+<meta property="og:description" content="Chat about money, investing, career, health, moving abroad and future plans. Tap a reply, get straight answers.">
+<meta property="og:url" content="https://farrukhxeeshan.github.io/future-me-chat/">
+<meta property="og:image" content="https://farrukhxeeshan.github.io/future-me-chat/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://farrukhxeeshan.github.io/future-me-chat/preview.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d1d7db,#0c1317);--wall:light-dark(#efeae2,#0b141a);--dot:light-dark(#e2dbd0,#111b21);--top:light-dark(#008069,#202c33);--in:light-dark(#fff,#202c33);--out:light-dark(#d9fdd3,#005c4b);--ink:light-dark(#111b21,#e9edef);--mut:light-dark(#667781,#8696a0);--acc:light-dark(#008069,#00a884);--bar:light-dark(#f0f2f5,#202c33);--note:light-dark(#fff5c4,#1c2a30);--chip:light-dark(#fff,#2a3942)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100dvh;max-width:760px;margin:0 auto;display:flex;flex-direction:column;background:var(--wall);background-image:radial-gradient(var(--dot) 1.4px,transparent 1.6px),radial-gradient(var(--dot) 1.4px,transparent 1.6px);background-size:28px 28px;background-position:0 0,14px 14px;box-shadow:0 0 30px #0002}
+header{background:var(--top);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:60px}
+header button{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
+header button:hover{background:#ffffff1f}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#25d366,#128c7e);display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;flex:none;border:2px solid #ffffff55}
+.who{flex:1;line-height:1.2}
+.who b{display:block;font-size:17px;font-weight:600}
+.who small{font-size:13px;opacity:.85}
+.by{font-size:11px;opacity:.75;margin-right:4px;white-space:nowrap}
+</style>
+<div class="app">
+<header>
+  <button id="home" aria-label="Back to topics"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="av" aria-hidden="true">FM</div>
+  <div class="who"><b>Future Me</b><small id="status">online</small></div>
+  <span class="by">by Farrukh</span>
+  <button id="restart" aria-label="Start a new chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+</header>
+
+<style>
+#chat{flex:1;overflow-y:auto;padding:12px 4% 8px;display:flex;flex-direction:column;gap:3px;scroll-behavior:smooth}
+.day{align-self:center;background:var(--in);color:var(--mut);font-size:13px;padding:5px 12px;border-radius:8px;margin:4px 0 8px;box-shadow:0 1px 1px #0001}
+.sys{align-self:center;background:var(--note);color:light-dark(#54656f,#ffd279);font-size:13px;text-align:center;padding:7px 12px;border-radius:8px;max-width:88%;margin-bottom:10px}
+.msg{max-width:min(82%,520px);padding:7px 10px 6px;border-radius:9px;background:var(--in);box-shadow:0 1px 1px #0000001a;position:relative;animation:pop .18s ease-out;font-size:15.5px;margin-top:2px}
+.msg.me{align-self:flex-end;background:var(--out)}
+.msg:not(.me){align-self:flex-start}
+.msg.first:not(.me){border-top-left-radius:0;margin-top:8px}
+.msg.first.me{border-top-right-radius:0;margin-top:8px}
+.msg p{margin:0 0 6px}.msg p:last-of-type{margin-bottom:0}
+.msg ul,.msg ol{margin:4px 0 4px;padding-left:20px}.msg li{margin:2px 0}
+.msg a{color:light-dark(#027eb5,#53bdeb)}
+.t{float:right;font-size:11px;color:var(--mut);margin:6px 0 -3px 10px;display:inline-flex;gap:3px;align-items:center}
+.tick{color:#53bdeb}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25;transform:translateY(-2px)}}
+.card{border-left:4px solid var(--acc);background:light-dark(#f5f6f6,#182229);border-radius:6px;padding:8px 10px;margin:6px 0 4px}
+.card h4{margin:0 0 6px;font-size:15px;color:var(--acc)}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
+.row i{height:8px;border-radius:4px;background:light-dark(#dfe5e7,#2a3942);position:relative;overflow:hidden}
+.row i::after{content:"";position:absolute;inset:0;width:var(--v);background:var(--acc);border-radius:4px}
+.row b{font-weight:600;font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700;color:var(--acc);line-height:1.1}
+.small{font-size:12.5px;color:var(--mut)}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:6px}
+.pc div{font-size:13.5px}.pc strong{display:block;font-size:12px;color:var(--mut);font-weight:600}
+</style>
+<main id="chat" aria-live="polite">
+  <div class="day">Today</div>
+  <div class="sys">Nothing you tap or type is saved or sent anywhere. This chat lives only on this page.</div>
+</main>
+
+<style>
+#tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:6px 4% 8px;max-height:44vh;overflow-y:auto}
+#tray button{background:var(--chip);color:var(--acc);border:1px solid light-dark(#d1d7db,#2f3b43);border-radius:18px;padding:9px 14px;min-height:44px;cursor:pointer;font-size:15px;font-weight:500;box-shadow:0 1px 1px #0000000f;text-align:left;animation:pop .2s ease-out}
+#tray button:hover{background:light-dark(#e7fce3,#0d3b33)}
+#tray button.nav{color:var(--mut);font-weight:400}
+form{display:flex;gap:8px;padding:8px 10px;background:var(--bar);align-items:center}
+form input{flex:1;border:0;border-radius:22px;background:var(--chip);padding:11px 16px;font-size:16px;outline-offset:0}
+form button{width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+</style>
+<div id="tray" role="group" aria-label="Reply options"></div>
+<form id="f" autocomplete="off">
+  <input id="q" placeholder="Tap a reply above, or type a topic…" aria-label="Type a topic">
+  <button aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5l18-8.5L3 3.5v6.6l12 1.9-12 1.9z"/></svg></button>
+</form>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const chat=$('#chat'),tray=$('#tray'),status=$('#status');
+const S={};let hist=[],busy=false,lastSide=null,runId=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gbp=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+const bar=(l,v,max,txt)=>`<div class="row"><span>${l}</span><i style="--v:${Math.max(4,Math.min(100,v/max*100))}%"></i><b>${txt}</b></div>`;
+const DFM='<a href="https://farrukhxeeshan.github.io/dear-future-me/" target="_blank" rel="noopener">Dear Future Me</a>';
+const NOTE='<p class="small">General guidance, not personal financial advice.</p>';
+
+/* ---------- Countries ---------- */
+const C=[
+['uk','United Kingdom','Big, diverse job market, with London as a global hub for finance and tech.',[4,2,2,3],['Deep job market in finance, tech, healthcare','NHS care free at point of use','5.6 weeks paid leave by law','Large Muslim communities, halal food everywhere'],['Income tax up to 45% plus National Insurance','London rent and house prices are very high','Grey, wet weather']],
+['uae','UAE (Dubai / Abu Dhabi)','Tax-free salaries and a fast, international lifestyle.',[4,5,2,3],['No personal income tax','Strong demand in finance, tech, aviation','Muslim-friendly, very safe, great travel links','Mix of 200+ nationalities'],['Dubai rent and private schools are expensive','Visa is tied to your employer','No state pension for expats (end-of-service gratuity instead)','Very hot summers; long hours in some firms']],
+['ksa','Saudi Arabia','Booming hiring under Vision 2030, close to Makkah and Madinah.',[4,5,3,3],['No personal income tax','Packages often include housing and schooling','Huge projects = career jumps','Umrah and Hajj on your doorstep'],['Arabic helps a lot outside big firms','Summer heat','Social life quieter than Dubai','Visa tied to employer']],
+['ca','Canada','Clear immigration routes and a family-friendly, safe society.',[3,2,2,4],['Points-based permanent residency','Public healthcare, good schools','Friendly, multicultural cities','Good work–life balance'],['Salaries lower than the US','Toronto and Vancouver housing is very expensive','Long, cold winters','Foreign experience sometimes undervalued at first']],
+['au','Australia','High wages, outdoor lifestyle and a strong pension system.',[4,2,2,4],['High minimum wage and salaries','Employer pension (super) of about 12% on top','Sunshine, beaches, outdoor life','Relaxed work culture'],['Sydney and Melbourne housing is very costly','Far from family in Europe, Asia and the Gulf','Visa points system is competitive','Higher income tax bands']],
+['de','Germany','Strong industry, worker protections and affordable cities outside Munich.',[3,1,3,5],['Strong legal protection for workers','25–30 days leave is normal','Cheaper rent than London in most cities','EU Blue Card route for skilled workers'],['High tax and social contributions','German language matters for career and daily life','Lots of paperwork','Cautious, formal business culture']],
+['nl','Netherlands','English-friendly, well organised and famous for work–life balance.',[3,2,2,5],['English widely spoken at work','Short working weeks are common and respected','Cycling cities, great for families','Tax break for skilled migrants (being reduced, check current rules)'],['Serious housing shortage','High tax on higher incomes','Direct communication style can surprise people','Grey winters']],
+['ie','Ireland','English-speaking EU country with European HQs of big tech and pharma.',[4,2,1,4],['European base of Google, Meta, Apple, pharma firms','English-speaking','EU access','Friendly, relaxed culture'],['Dublin rent among the highest in Europe','40% tax at higher earnings','Housing shortage','Rainy weather']],
+['sg','Singapore','Low tax, very safe, efficient city-state at the centre of Asia.',[5,4,1,2],['Low income tax (top rate 24%)','Very safe and clean','Gateway to Asia, top finance hub','Excellent public transport'],['Housing and cars are extremely expensive','Competitive, long-hours work culture','Hot and humid all year','Work pass rules have tightened']],
+['us','United States','Highest salaries in tech and finance, with fewer safety nets.',[5,3,2,2],['Top pay, especially tech and finance','Huge range of cities and costs','Fast promotion for high performers','Some states have no state income tax'],['Healthcare costs tied to your employer','Few paid holidays by law','At-will employment: you can be let go quickly','Hard visa route (H-1B lottery)']],
+['gg','Guernsey (home base)','Small island with a flat, low tax system and short commutes.',[3,4,1,4],['Flat 20% income tax','No capital gains tax, no VAT','10-minute commutes, safe, beautiful coast','Strong finance and telecom sectors'],['Very high house prices and rents','Small job market, fewer senior roles','Housing rules for people moving in','Travel off-island can be costly']]
+];
+const CI=Object.fromEntries(C.map(c=>[c[0],c]));
+const cardOf=c=>{const [id,name,sum,r,pro,con]=c;const L=['Pay','Low tax','Affordability','Work–life'];
+ return `<div class="card"><h4>${name}</h4><p>${sum}</p>${r.map((v,i)=>bar(L[i],v,5,v+'/5')).join('')}
+ <div class="pc"><div><strong>Pros</strong><ul>${pro.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><strong>Cons</strong><ul>${con.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div><p class="small">Scores are a rough guide. Tax and visa rules change, so check official government sites before deciding.</p>`};
+const PRI={tax:['Keeping more of my salary',['uae','ksa','sg','gg']],grow:['Career growth and high pay',['us','sg','uk','au']],bal:['Work–life balance',['nl','de','au','ca']],fam:['Family, schools and safety',['ca','nl','sg','gg']],muslim:['Muslim-friendly living',['uae','ksa','uk']],eng:['English-speaking',['uk','ie','ca','au']]};
+
+/* ---------- Wisdom ---------- */
+const W=['Small amounts, saved early, beat big amounts saved late. Time is the quiet multiplier.','You don\'t rise to your goals; you fall to your habits. Build the habit first.','Spend on what you love, cut ruthlessly on what you don\'t notice.','A good career is built on two things: being useful and being easy to work with.','Rich is having enough and wanting less. Wealthy is having choices.','Walk after dinner. Many problems get smaller in ten minutes of fresh air.','Pay yourself first, then live on the rest, not the other way round.','The best time to plant a tree was 20 years ago. The second best time is today.','If you can\'t explain why you own an investment, you\'ll sell it at the worst time.','Sleep is the cheapest performance booster there is.','Comparison steals joy. Compare yourself to who you were last year.','Ask for what you want at work. The answer is already no if you don\'t ask.','Gratitude turns what you have into enough.','Health is the first asset on the balance sheet. Everything else multiplies it.','Plan as if you\'ll live long, live as if every day counts.'];
+
+/* ---------- Conversation tree ---------- */
+const back={t:'Back to topics',n:'menu',nav:1};
+const T={
+start:{m:['Hi there! I\'m <b>Future Me</b>, your pocket coach for money, career, health and big life plans.','I\'ll ask a few quick questions, then give you straight answers. You can jump back to the topics anytime.'],next:'menu'},
+menu:{m:['What would you like to talk about?'],o:[['Money and saving','money'],['Investing','inv'],['Career','car'],['Health and fitness','hl'],['Moving abroad','mv'],['Future plans','fut'],['Personal life','per'],['A bit of wisdom','wis']],noback:1},
+
+/* Money */
+money:{m:['Let\'s sort your money. Roughly what\'s your <b>monthly take-home pay</b>?'],o:[['Under £1,500','m2','inc',1200],['£1,500 – 2,500','m2','inc',2000],['£2,500 – 4,000','m2','inc',3200],['£4,000 – 6,000','m2','inc',5000],['Over £6,000','m2','inc',7500]]},
+m2:{m:['Do you have an <b>emergency fund</b>, cash set aside for surprises?'],o:[['None yet','m3','ef',0],['Under 3 months of costs','m3','ef',1],['3 – 6 months','m3','ef',2],['6+ months','m3','ef',3]]},
+m3:{m:['Any <b>expensive debt</b>? Credit cards, overdraft, buy-now-pay-later?'],o:[['Yes','mres','debt',1],['No','mres','debt',0]]},
+mres:{m:()=>{const i=S.inc,n=i*.5,w=i*.3,f=i*.2;const out=[`Here's a simple split for about ${gbp(i)} a month:<div class="card"><h4>The 50 / 30 / 20 plan</h4>${bar('Needs',50,100,gbp(n))}${bar('Wants',30,100,gbp(w))}${bar('Future you',20,100,gbp(f))}</div><p class="small">Needs = rent, bills, food, transport. Wants = eating out, shopping, trips.</p>`];
+ if(S.debt)out.push(`<b>Step 1: kill the expensive debt.</b> Paying off a 20%+ card is a guaranteed 20% return; no investment reliably beats that.<ul><li>Put your full ${gbp(f)} "future you" money at it</li><li>Pay minimums on everything, extra on the highest rate</li><li>Move card balances to a 0% transfer card if you can</li></ul>`);
+ else if(S.ef<2){const tgt=n*3,mo=Math.ceil(tgt/f);out.push(`<b>Step 1: build a 3-month safety net.</b> Target about <b>${gbp(tgt)}</b>. At ${gbp(f)} a month that's roughly <b>${mo} months</b>.<p>Keep it in an easy-access savings account, separate from your current account.</p>`)}
+ else out.push(`You're in a strong spot: safety net done, no expensive debt. Put most of your <b>${gbp(f)}/month</b> to work in long-term investments, and automate it on payday.`);
+ out.push(`For goal pots, subscription checks and a yearly report, try ${DFM}.`);return out},
+ o:[['How much should I invest?','inv'],['Find my money leaks','leak'],['Emergency fund explained','ef']]},
+leak:{m:['Most people leak <b>£100–300 a month</b> without noticing. Check these:',`<ol><li><b>Subscriptions</b>: cancel anything unused for 30 days</li><li><b>Phone and broadband</b>: call at contract end and ask for the retention deal</li><li><b>Insurance renewals</b>: never auto-renew, compare every year</li><li><b>Food delivery and coffee</b>: set a weekly cap</li><li><b>Bank fees and overdraft charges</b></li></ol>`,'Do one 20-minute "leak hunt" every month. The money you find goes straight to your savings.'],o:[['Make a savings plan','money']]},
+ef:{m:['An emergency fund stops one bad month turning into debt.',`<div class="card"><h4>How big?</h4>${bar('Stable job, two incomes',3,12,'3 months')}${bar('Single income',6,12,'6 months')}${bar('Self-employed',12,12,'9–12 months')}</div>`,'Count only <b>essential</b> costs: rent, bills, food, transport. Keep it in easy-access savings, not shares.'],o:[['Make a savings plan','money']]},
+
+/* Investing */
+inv:{m:['Quick check before investing: do you have <b>3+ months of savings</b> and <b>no expensive debt</b>?'],o:[['Yes, both done','i2'],['Not yet','i0']]},
+i0:{m:['Then that comes first. Investing while paying 20% on a card is running up a down escalator.','Build the safety net, clear the debt, then come back. It\'s usually only months away.'],o:[['Make a savings plan','money']]},
+i2:{m:['When will you <b>need</b> this money?'],o:[['Within 3 years','i3','hz',1],['In 3 – 10 years','i3','hz',2],['10+ years away','i3','hz',3]]},
+i3:{m:['Imagine your investments drop <b>25% in a month</b>. What do you do?'],o:[['Sell to stop the pain','ires','rk',1],['Hold and wait','ires','rk',2],['Buy more while cheap','ires','rk',3]]},
+ires:{m:()=>{if(S.hz===1)return['Money needed within 3 years shouldn\'t be in shares; markets can fall 30% and take years to recover.','Use a fixed-term or easy-access savings account, or short-dated government bonds.'+NOTE];
+ const eq=S.hz===2?[50,60,70][S.rk-1]:[60,80,90][S.rk-1];
+ return[`Here's a sensible mix for you:<div class="card"><h4>Suggested split</h4>${bar('Global shares',eq,100,eq+'%')}${bar('Bonds / cash',100-eq,100,(100-eq)+'%')}</div><p class="small">Shares = low-cost global index fund. Optional "fun" slice of 5–10% for single stocks, gold or crypto, only money you can afford to lose.</p>`,
+ '<b>How much?</b> Aim for <b>15–20% of take-home pay</b>. Set up an automatic monthly investment on payday. Buying every month smooths out the ups and downs.',
+ 'Use tax-friendly accounts where you live (ISA or SIPP in the UK, workplace pension everywhere) and always grab any <b>employer match</b>; it\'s free money.'+NOTE]},
+ o:[['How much could it grow?','grow'],['What is an index fund?','idx'],['What about single stocks?','stk']]},
+idx:{m:['An <b>index fund</b> buys a slice of hundreds or thousands of companies at once, for example the whole world stock market.',`<ul><li>Very low fees (often under 0.25% a year)</li><li>No stock picking: you own the winners automatically</li><li>Beats most professional fund managers over 10+ years</li></ul>`,'Look for "global all-world" or "global developed" trackers. One fund can be a whole portfolio.'],o:[['How much could it grow?','grow']]},
+stk:{m:['Single stocks can be fun and rewarding, but keep them as a <b>satellite</b>, not the core.',`<ul><li>Keep them to <b>10% or less</b> of your portfolio</li><li>Own at least 8–10 across different sectors</li><li>Write down <i>why</i> you bought, and what would make you sell</li><li>Buy in planned steps, not all at once</li><li>Avoid leverage and tips from social media</li></ul>`+NOTE],o:[['How much could it grow?','grow']]},
+grow:{m:['Let\'s see. How much could you invest <b>each month</b>?'],o:[['£100','g2','pm',100],['£250','g2','pm',250],['£500','g2','pm',500],['£1,000','g2','pm',1000]]},
+g2:{m:['For how many <b>years</b>?'],o:[['10 years','gres','yr',10],['20 years','gres','yr',20],['30 years','gres','yr',30]]},
+gres:{m:()=>{const fv=r=>S.pm*((1+r/12)**(S.yr*12)-1)/(r/12),put=S.pm*12*S.yr,a=fv(.05),b=fv(.08);
+ return[`Investing ${gbp(S.pm)} a month for ${S.yr} years:<div class="card"><h4>Possible pot</h4>${bar('You put in',put,b,gbp(put))}${bar('At 5% a year',a,b,gbp(a))}${bar('At 8% a year',b,b,gbp(b))}</div><p class="small">Illustration only. Returns are not guaranteed and values can fall. Before inflation and fees.</p>`,`The gap between what you put in and the pot is <b>compounding</b>. The longer you leave it, the harder it works.`]},o:[['Try other numbers','grow'],['Back to investing','inv']]},
+
+/* Career */
+car:{m:['What\'s on your mind at work?'],o:[['Grow in my current role','c1'],['Find a new job','c2'],['Ask for a pay rise','c3'],['Change career completely','c4'],['Feeling burnt out','c5']]},
+c1:{m:['Growth comes from being visibly useful on problems that matter.',`<ol><li>Ask your manager: <i>"What would make this an outstanding year for me?"</i></li><li>Own one painful problem end to end and fix it</li><li>Send a short monthly "wins" note: results, numbers, next steps</li><li>Learn one adjacent skill: automation, AI tools, data or presenting</li><li>Help your boss look good; it gets noticed upwards</li></ol>`],o:[['Ask for a pay rise','c3'],['Interview tips','c6']]},
+c2:{m:['How long have you been in your current role?'],o:[['Less than a year','c2a'],['1 – 3 years','c2b'],['3+ years','c2b']]},
+c2a:{m:['Unless it\'s a bad environment, try to reach <b>12 months</b>. It makes your CV story stronger.','Meanwhile, quietly polish your CV and LinkedIn so you\'re ready.'],next:'c2b'},
+c2b:{m:['Here\'s a job search that works:',`<ul><li><b>CV:</b> every bullet = action + result + number ("cut reporting time 40%")</li><li><b>Tailor</b> the top summary to each job ad</li><li><b>LinkedIn</b> headline = the job you want, not the one you have</li><li><b>Network:</b> message 5 people a week in companies you like; referrals get far more interviews than cold applications</li><li>Apply to fewer jobs, but better</li></ul>`],o:[['Interview tips','c6'],['Negotiating the offer','c3']]},
+c6:{m:['Interviews reward preparation, not talent.',`<ul><li>Prepare <b>6 stories</b> using STAR: Situation, Task, Action, Result</li><li>Cover: a win, a failure, conflict, leadership, pressure, a change you drove</li><li>Know the company's numbers, products and latest news</li><li>Ask 2 sharp questions, e.g. <i>"What does success look like in 6 months?"</i></li><li>Send a short thank-you note the same day</li></ul>`],o:[['Back to career','car']]},
+c3:{m:['Ask with evidence, not feelings.',`<ol><li>List your results with numbers from the last 12 months</li><li>Check market pay on job sites for similar roles</li><li>Ask <b>before</b> budgets are set, not after</li><li>Name a specific figure, slightly above your target</li><li>If the answer is no: <i>"What would need to be true for a yes, and by when?"</i> Get it in writing.</li></ol>`,'Silence after you state your number is fine. Let them speak first.'],o:[['Back to career','car']]},
+c4:{m:['A big change is best done as a series of small, safe tests.',`<ul><li>Talk to <b>3 people</b> already doing the job. Ask what they wish they'd known</li><li>Try a short course or weekend project first</li><li>Map your <b>transferable skills</b>: analysis, people, selling, organising</li><li>Save <b>6 months of costs</b> as runway before jumping</li><li>Consider a bridge role that mixes old and new skills</li></ul>`],o:[['Money runway plan','money'],['Back to career','car']]},
+c5:{m:['Burnout is real, and it\'s a signal, not a weakness.',`<ul><li>Take actual leave, even a long weekend fully offline</li><li>Agree 3 top priorities with your manager; let the rest wait</li><li>Protect sleep, a daily walk and meal breaks</li><li>Set one boundary, like no emails after a set time</li></ul>`,'If you\'ve felt drained or low for weeks, please talk to your GP or someone you trust. You don\'t have to carry it alone.'],o:[['Managing stress','p2'],['Back to career','car']]},
+
+/* Health */
+hl:{m:['Health and fitness. Pick one:'],o:[['Daily steps','h1'],['Gym plan','h2'],['Calories and weight goals','cal1'],['What should I monitor?','h4'],['Better sleep','sl']]},
+h1:{m:['How many steps do you average a day right now?'],o:[['Under 4,000','h1r','st',1],['4,000 – 7,000','h1r','st',2],['7,000 – 10,000','h1r','st',3],['10,000+','h1r','st',4]]},
+h1r:{m:()=>{const tg=['Add about <b>1,000 steps a week</b> until you reach 7,000. Small jumps stick.','Aim for <b>8,000</b>. A 10-minute walk after each meal gets you there.','Great base. Make some of it <b>brisk</b>: you should be able to talk but not sing.','Excellent. Keep it, and add <b>strength training</b> twice a week; steps alone don\'t build muscle.'][S.st-1];
+ return[tg,'Large studies show most health benefits arrive by about <b>7,000–8,000 steps a day</b>; more is a bonus.',`<b>Easy wins:</b><ul><li>Walk during phone calls</li><li>Park further away, use stairs</li><li>10 minutes after dinner</li><li>Weekend family walk</li></ul>`]},o:[['Gym plan','h2'],['Calories and weight','cal1']]},
+h2:{m:['What\'s your gym experience?'],o:[['Brand new','h2b','gx',1],['Some, on and off','h2b','gx',2],['Train regularly','h2b','gx',3]]},
+h2b:{m:['How many days a week can you realistically train?'],o:[['2 days','h2r','gd',2],['3 days','h2r','gd',3],['4 days','h2r','gd',4]]},
+h2r:{m:()=>{const A='Squat or leg press · Bench press or push-ups · Seated row · Plank',B='Romanian deadlift · Shoulder press · Lat pulldown · Lunges';
+ const plan=S.gd===4?`<div class="card"><h4>Upper / Lower, 4 days</h4><p><b>Mon Upper:</b> bench, row, shoulder press, pulldown, curls</p><p><b>Tue Lower:</b> squat, Romanian deadlift, lunges, calf raise</p><p><b>Thu Upper</b> and <b>Fri Lower</b>: same moves, slightly lighter, more reps</p></div>`:`<div class="card"><h4>Full body, ${S.gd} days</h4><p><b>Day A:</b> ${A}</p><p><b>Day B:</b> ${B}</p>${S.gd===3?'<p><b>Day 3:</b> repeat A, then alternate next week</p>':''}</div>`;
+ const sets=S.gx===1?'Start with <b>2 sets of 10–12</b>, light weights, focus on form. Film yourself or ask a gym coach for one session.':S.gx===2?'<b>3 sets of 8–12</b>. Write down weights and beat last week by one rep or a little weight.':'<b>3–4 sets of 6–12</b>. Run 4–6 week blocks, then a lighter deload week.';
+ return[plan,sets,'Add <b>2 × 20 minutes of cardio</b> a week (incline walk, bike, swim). Rest 1–2 minutes between sets. Sleep is when muscle is built.']},o:[['Calories and protein','cal1'],['Daily steps','h1']]},
+cal1:{m:['I\'ll estimate your daily calories. A few quick taps. Body type?'],o:[['Male','cal2','sx','m'],['Female','cal2','sx','f']]},
+cal2:{m:['Age?'],o:[['18 – 29','cal3','ag',25],['30 – 39','cal3','ag',35],['40 – 49','cal3','ag',45],['50 – 59','cal3','ag',55],['60+','cal3','ag',65]]},
+cal3:{m:['Height?'],o:[['Under 160 cm','cal4','ht',155],['160 – 170 cm','cal4','ht',165],['170 – 180 cm','cal4','ht',175],['180 – 190 cm','cal4','ht',185],['Over 190 cm','cal4','ht',193]]},
+cal4:{m:['Current weight?'],o:[['50 – 60 kg','cal5','wt',55],['60 – 70 kg','cal5','wt',65],['70 – 80 kg','cal5','wt',75],['80 – 90 kg','cal5','wt',85],['90 – 100 kg','cal5','wt',95],['100 – 115 kg','cal5','wt',107],['Over 115 kg','cal5','wt',122]]},
+cal5:{m:['How active is a normal week?'],o:[['Desk job, little exercise','cal6','ac',1.2],['Light: walks, 1–2 workouts','cal6','ac',1.375],['Moderate: 3–4 workouts','cal6','ac',1.55],['Very active: 5+ or physical job','cal6','ac',1.725]]},
+cal6:{m:['And your goal?'],o:[['Lose fat','calr','gl','lose'],['Stay the same','calr','gl','keep'],['Build muscle','calr','gl','gain']]},
+calr:{m:()=>{const w=S.wt,h=S.ht,bmr=10*w+6.25*h-5*S.ag+(S.sx==='m'?5:-161),td=bmr*S.ac,bmi=w/((h/100)**2),lo=18.5*(h/100)**2,hi=24.9*(h/100)**2,fl=S.sx==='m'?1500:1200;
+ let goal=S.gl,warn='';if(goal==='lose'&&bmi<18.5){goal='keep';warn='Your estimated BMI is already below the healthy range, so I wouldn\'t suggest losing weight. Please chat to your GP if you\'re worried about your weight.'}
+ const tgt=goal==='lose'?Math.max(fl,td-500):goal==='gain'?td+250:td,r5=x=>Math.round(x/50)*50;
+ const out=[`<div class="card"><h4>Your estimate</h4><div class="big">${r5(tgt).toLocaleString('en-GB')} kcal / day</div><p class="small">Maintenance ≈ ${r5(td).toLocaleString('en-GB')} kcal. Estimated from ranges, so treat as a starting point.</p>${bar('Protein',1.6*w,250,Math.round(1.6*w)+' g')}${bar('Water',30,40,(w*0.033).toFixed(1)+' L')}${bar('BMI (est.)',bmi,40,bmi.toFixed(1))}<p class="small">Healthy BMI range for your height is about ${Math.round(lo)}–${Math.round(hi)} kg. Muscular people can read high.</p></div>`];
+ if(warn)out.push(warn);
+ if(goal==='lose')out.push(`<b>Weight goal:</b> lose about <b>0.5–1% of body weight a week</b> (${(w*.005).toFixed(1)}–${(w*.01).toFixed(1)} kg). Faster usually means muscle loss and rebound.<ul><li>Protein at every meal</li><li>Half your plate vegetables</li><li>Keep lifting weights so you lose fat, not muscle</li><li>Weigh daily, but judge the <b>weekly average</b></li></ul>`);
+ else if(goal==='gain')out.push('<b>Muscle goal:</b> a small surplus with progressive strength training. Aim to gain about <b>0.25–0.5 kg a month</b>; more is mostly fat.');
+ else out.push('<b>Maintain:</b> eat around maintenance, keep your steps up and lift weights 2–3 times a week to improve body shape without changing weight much.');
+ out.push('If tracking food ever starts to feel stressful or takes over your day, step back and talk to your GP. Healthy habits should feel sustainable.');return out},o:[['What should I monitor?','h4'],['Gym plan','h2']]},
+h4:{m:['Track a few things well rather than everything badly:',`<div class="card"><h4>Weekly</h4><ul><li><b>Weight</b>: weekly average, not single days</li><li><b>Steps</b>: daily average</li><li><b>Sleep</b>: hours and how rested you feel</li><li><b>Gym log</b>: are weights going up?</li></ul></div><div class="card"><h4>Monthly</h4><ul><li><b>Waist</b> at belly button: under half your height is a good sign</li><li><b>Resting heart rate</b> (morning): falling = fitter</li></ul></div><div class="card"><h4>Yearly</h4><ul><li>Blood pressure check</li><li>Blood tests your GP recommends (cholesterol, blood sugar), especially after 40</li><li>Eye and dental check-ups</li></ul></div>`]},
+sl:{m:['Sleep fixes more than any supplement. Most adults need <b>7–9 hours</b>.',`<ul><li>Same wake-up time every day, weekends included</li><li>Morning daylight within an hour of waking</li><li>No caffeine after about 2pm</li><li>Phone out of the bedroom, dark and cool room</li><li>Wind-down routine: 20 minutes of reading or prayer</li></ul>`]},
+
+/* Moving abroad */
+mv:{m:['Thinking about moving? I can compare countries on <b>pay, tax, cost of living</b> and <b>work culture</b>.'],o:[['Help me choose','mv1'],['Show me a country','mvl'],['Checklist before moving','mvc']]},
+mv1:{m:['What matters most to you?'],o:()=>Object.entries(PRI).map(([k,v])=>[v[0],'mvr','pr',k])},
+mvr:{m:()=>{const [l,ids]=PRI[S.pr];return[`For <b>${l.toLowerCase()}</b>, these stand out:<div class="card">${ids.map(i=>bar(CI[i][1],CI[i][3].reduce((a,b)=>a+b),20,'')).join('')}</div><p class="small">Bar = overall score across pay, tax, affordability and work–life.</p>`,'Tap one to see pros and cons.']},o:()=>PRI[S.pr][1].map(i=>[CI[i][1],'cty','cc',i])},
+mvl:{m:['Which country?'],o:C.map(c=>[c[1],'cty','cc',c[0]])},
+cty:{m:()=>[cardOf(CI[S.cc])],o:[['Compare another country','mvl'],['Checklist before moving','mvc']]},
+mvc:{m:['Before you move, check these:',`<ol><li><b>Visa route</b>: is it tied to one employer? Path to permanent residency?</li><li><b>After-tax pay vs rent</b>: keep rent under about 30% of take-home</li><li><b>Healthcare and schools</b>: public, private, cost?</li><li><b>Pension</b>: can you take it with you?</li><li><b>Qualifications</b>: are yours recognised?</li><li><b>Visit first</b>, ideally for a week of normal life, not a holiday</li><li>Keep <b>6 months of costs</b> as a landing fund</li></ol>`],o:[['Show me a country','mvl']]},
+
+/* Future plans */
+fut:{m:['Which plan are you thinking about?'],o:[['Buying a home','f1'],['Retirement','f2'],['Side business or extra income','f3'],['A big goal: trip, wedding, car','f4'],['Setting my 1-year goals','f5']]},
+f1:{m:['Buying a home, the essentials:',`<ul><li><b>Deposit:</b> 10% minimum, 15–20% gets much better rates</li><li>UK lenders often lend up to about <b>4–4.5× income</b></li><li>Keep total housing costs under <b>30–35% of take-home</b></li><li>Budget extra for fees, survey, taxes, moving and furniture (often 3–5%)</li><li>Save the deposit in a separate, named account</li><li>Islamic home finance (Ijara, diminishing Musharaka) is offered by some banks if you avoid interest</li></ul>`],o:[['Plan a savings goal','f4'],['Back to future plans','fut']]},
+f2:{m:['How old are you?'],o:[['20s','f2r','ag2',25],['30s','f2r','ag2',35],['40s','f2r','ag2',45],['50+','f2r','ag2',55]]},
+f2r:{m:()=>{const pct=Math.round(S.ag2/2);return[`A common rule: put <b>half your age as a % of salary</b> into your pension when you start. For you that's about <b>${pct}%</b> (including any employer contribution).`,'<b>Target pot:</b> roughly <b>25× the yearly spending</b> you want in retirement. Want £30,000 a year? Aim for about £750,000, less any state pension.',S.ag2<40?'Time is your superpower. Even small amounts now can outgrow larger amounts later.':'Catch-up mode: increase contributions with every pay rise, use any employer match fully, and check old pensions so nothing gets lost.']},o:[['How much could it grow?','grow'],['Back to future plans','fut']]},
+f3:{m:['Build extra income around what you already know.',`<ul><li>Start with a skill you have: spreadsheets, design, tutoring, photography, printing</li><li><b>Validate first</b>: get 3 paying customers before building a big website</li><li>Ideas: templates, online courses, freelancing, custom products, consulting</li><li>Block <b>5 hours a week</b> and protect them</li><li>Keep records from day one for tax</li></ul>`]},
+f4:{m:['What does your goal roughly cost?'],o:[['About £2,000','f4b','gc',2000],['About £5,000','f4b','gc',5000],['About £10,000','f4b','gc',10000],['About £20,000','f4b','gc',20000]]},
+f4b:{m:['When do you want it?'],o:[['In 6 months','f4r','gm',6],['In 1 year','f4r','gm',12],['In 2 years','f4r','gm',24],['In 3 years','f4r','gm',36]]},
+f4r:{m:()=>[`<div class="card"><h4>Your savings goal</h4><div class="big">${gbp(S.gc/S.gm)} / month</div><p class="small">${gbp(S.gc)} over ${S.gm} months</p></div>`,'Open a separate pot, name it after the goal, and automate the transfer on payday. Seeing the name makes it harder to raid.',`You can track goal pots in ${DFM}.`],o:[['Try another goal','f4'],['Back to future plans','fut']]},
+f5:{m:['Keep it to <b>3 goals</b> for the year: one money, one health, one growth.',`<div class="card"><h4>Example</h4><ul><li><b>Money:</b> save 3 months of costs by December</li><li><b>Health:</b> average 8,000 steps, gym twice a week</li><li><b>Growth:</b> finish one course or certification</li></ul></div>`,'Make each one measurable, check in on the 1st of every month, and write a short letter to your future self about why it matters.'],o:[['Money plan','money'],['Health plan','hl']]},
+
+/* Personal */
+per:{m:['What would help most right now?'],o:[['Building better habits','p1'],['Managing stress','p2'],['Time and focus','p3'],['Family and relationships','p4']]},
+p1:{m:['Make habits <b>tiny, obvious and attached</b> to something you already do.',`<ul><li>"After I make tea, I'll do 10 squats"</li><li>Start so small it feels silly; grow it later</li><li>Track a streak on paper or your phone</li><li>Rule: <b>never miss twice</b> in a row</li></ul>`]},
+p2:{m:['Stress shrinks when it gets out of your head and into action.',`<ul><li>Write every worry down, then circle what you control</li><li>Slow breathing: in for 4, out for 6, for 2 minutes</li><li>A daily walk outside</li><li>Protect sleep and limit late-night news and scrolling</li><li>Talk it through with someone you trust</li></ul>`,'If stress has lasted weeks or feels too heavy, please speak to your GP. Asking for help is a strength.']},
+p3:{m:['Focus is protected, not found.',`<ul><li>Pick your <b>top 3</b> tasks each morning</li><li>Do the hardest one first, phone in another room</li><li>Work in 50-minute blocks with short breaks</li><li>Sunday: 15 minutes to plan the week</li><li>Say no to anything that doesn't serve a goal</li></ul>`]},
+p4:{m:['The best relationships are built in small, regular moments.',`<ul><li>Phone-free meals together</li><li>A weekly one-to-one with your partner and each child</li><li>Listen to understand, not to fix</li><li>Small rituals: weekend breakfast, an evening walk</li><li>Call parents and old friends on a set day</li></ul>`]},
+
+/* Wisdom */
+wis:{m:()=>[`<i>"${W[Math.floor(Math.random()*W.length)]}"</i>`],o:[['Another one','wis']]}
+};
+
+/* ---------- Engine ---------- */
+const scroll=()=>chat.scrollTop=chat.scrollHeight;
+function bubble(html,me){const d=document.createElement('div');d.className='msg'+(me?' me':'')+(lastSide!==me?' first':'');lastSide=me;
+ d.innerHTML=html+`<span class="t">${now()}${me?'<svg class="tick" width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6l3 3 6-7M6 9l1 0 6-7"/></svg>':''}</span>`;chat.appendChild(d);scroll();return d}
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?60:ms));
+async function go(id,push=true){
+ const my=++runId,n=T[id];busy=true;tray.innerHTML='';if(push)hist.push(id);
+ const msgs=typeof n.m==='function'?n.m():n.m;
+ for(const h of msgs){status.textContent='typing…';const t=document.createElement('div');t.className='msg'+(lastSide!==false?' first':'');t.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';chat.appendChild(t);lastSide=false;scroll();
+  await wait(Math.min(450+h.replace(/<[^>]+>/g,'').length*7,1500));t.remove();if(my!==runId)return;lastSide=null;
+  bubble(h,false);lastSide=false;await wait(150)}
+ status.textContent='online';busy=false;
+ if(n.next&&!n.o){return go(n.next)}
+ let opts=(typeof n.o==='function'?n.o():n.o)||[];
+ opts=opts.map(o=>({t:o[0],n:o[1],k:o[2],v:o[3]}));
+ if(id!=='menu'){opts.push({t:'Tell me about something else',n:'menu',nav:1});if(hist.length>1)opts.push({t:'Go back',n:'__back',nav:1})}
+ tray.innerHTML=opts.map((o,i)=>`<button data-i="${i}" class="${o.nav?'nav':''}">${esc(o.t)}</button>`).join('');
+ tray.onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const o=opts[b.dataset.i];
+  bubble(esc(o.t),true);if(o.k)S[o.k]=o.v;
+  if(o.n==='__back'){hist.pop();const prev=hist.pop()||'menu';go(prev)}else go(o.n)};
+ tray.scrollTop=0;scroll();
+}
+const KW=[[/invest|stock|share|isa|pension fund|index|etf|crypto|gold/,'inv'],[/save|saving|budget|money|debt|spend|emergency/,'money'],[/raise|salary|pay rise|promotion/,'c3'],[/interview/,'c6'],[/cv|resume|job|career|work|boss|burn/,'car'],[/gym|workout|lift|exercise|muscle/,'h2'],[/step|walk/,'h1'],[/calorie|weight|diet|protein|fat|bmi/,'cal1'],[/sleep|tired/,'sl'],[/monitor|track|blood|health/,'hl'],[/move|abroad|country|relocat|dubai|uae|saudi|canada|australia|germany|usa|america|singapore|ireland|netherlands|uk/,'mv'],[/house|home|mortgage|property/,'f1'],[/retire|pension/,'f2'],[/side|business|income|hustle/,'f3'],[/goal|plan|future/,'fut'],[/stress|anxious|worry|overwhelm/,'p2'],[/habit/,'p1'],[/focus|time|productiv/,'p3'],[/family|wife|husband|kids|relationship/,'p4'],[/wisdom|quote|advice|inspire/,'wis']];
+$('#f').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();if(!q)return;$('#q').value='';bubble(esc(q),true);
+ const hit=KW.find(([r])=>r.test(q.toLowerCase()));
+ if(hit)go(hit[1]);else{T._miss={m:['I work best with the buttons. Here are the topics I can help with:'],next:'menu'};go('_miss',false)}});
+$('#home').onclick=()=>{if(!busy){bubble('Topics',true);go('menu')}};
+$('#restart').onclick=()=>{runId++;chat.querySelectorAll('.msg').forEach(m=>m.remove());hist=[];lastSide=null;for(const k in S)delete S[k];go('start')};
+go('start');
+}
+</script>
+</body>
+</html>
